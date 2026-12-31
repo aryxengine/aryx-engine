@@ -8,6 +8,7 @@
 #endif
 #include "aryx/defines.h"
 
+#include "aryx/core/logger.h"
 #include "aryx/core/memory.h"
 
 API boolean aryx_startup();

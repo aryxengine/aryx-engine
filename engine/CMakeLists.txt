@@ -27,6 +27,7 @@ endif()
 target_sources(aryx
   PRIVATE
     src/aryx.c
+    src/core/logger.c
     src/core/memory.c
     src/platform/${PLATFORM_COMPILATION}.c
 )
