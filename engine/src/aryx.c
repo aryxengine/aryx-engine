@@ -1,6 +1,8 @@
 #include "aryx/aryx.h"
 #include "aryx/defines.h"
 
+#include "internal/platform/platform.h"
+
 static struct state {
 
 } internal_state;

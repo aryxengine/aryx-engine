@@ -27,6 +27,7 @@ endif()
 target_sources(aryx
   PRIVATE
     src/aryx.c
+    src/platform/${PLATFORM_COMPILATION}.c
 )
 
 set_target_properties(aryx
