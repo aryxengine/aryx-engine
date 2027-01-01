@@ -5,18 +5,40 @@
 
 #include "internal/platform/platform.h"
 
-static struct state {
+#define SUBSYSTEM_STARTUP(subsystem)                                                                                   \
+  {                                                                                                                    \
+    AINFO_TO(internal_state.logger, "Iniciando subsistema %s...", #subsystem);                                         \
+    if (subsystem##_startup() != TRUE) {                                                                               \
+      AFATAL_TO(internal_state.logger, "Erro ao iniciar subsistema %s", #subsystem);                                   \
+      return FALSE;                                                                                                    \
+    }                                                                                                                  \
+  }
 
+#define SUBSYSTEM_SHUTDOWN(subsystem)                                                                                  \
+  {                                                                                                                    \
+    AINFO_TO(internal_state.logger, "Finalizando subsistema %s...", #subsystem);                                       \
+    if (subsystem##_shutdown() != TRUE) {                                                                              \
+      AFATAL_TO(internal_state.logger, "Erro ao finalizar subsistema %s", #subsystem);                                 \
+      return FALSE;                                                                                                    \
+    }                                                                                                                  \
+  }
+
+static struct state {
+  aryx_logger *logger;
 } internal_state;
 
 boolean aryx_startup() {
-  memory_startup();
-  logger_startup();
+  internal_state.logger = aryx_logger_create(NULL, "application");
+
+  SUBSYSTEM_STARTUP(memory);
+  SUBSYSTEM_STARTUP(logger);
   return TRUE;
 }
 
 boolean aryx_shutdown() {
-  logger_shutdown();
-  memory_shutdown();
+  SUBSYSTEM_SHUTDOWN(logger);
+  SUBSYSTEM_SHUTDOWN(memory);
+
+  aryx_logger_destroy(internal_state.logger);
   return TRUE;
 }

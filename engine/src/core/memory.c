@@ -1,11 +1,14 @@
 #include "aryx/core/memory.h"
 
+#include "aryx/core/logger.h"
+
 #include "internal/platform/platform.h"
 #include <stdio.h>
 
 static struct state {
   u64 total_allocated;
   u64 tagged_allocated[MEMORY_TAG_COUNT];
+  aryx_logger *logger;
 } internal_state;
 
 enum {
@@ -27,10 +30,16 @@ static const char *tag_name[] = {
 boolean memory_startup() {
   azero(&internal_state, sizeof(struct state));
 
+  internal_state.logger = aryx_logger_create(NULL, "memory");
+  if (!internal_state.logger)
+    return FALSE;
+
   return TRUE;
 }
 
 boolean memory_shutdown() {
+  aryx_logger_destroy(internal_state.logger);
+
   azero(&internal_state, sizeof(struct state));
   return TRUE;
 }
@@ -47,12 +56,12 @@ boolean acompare(const void *a, const void *b, u64 size) { return platform_mem_c
 
 void *aalloc(u64 size, memory_tag tag) {
   if (tag == MEMORY_TAG_UNKNOWN) {
-    // TODO(RICARDO): Log de Warn
+    AWARN_TO(internal_state.logger, "Não aconselhado usar MEMORY_TAG_UNKNOWN para identificação");
   }
 
   u64 *header = platform_mem_alloc(HEADER_SIZE + size);
   if (!header) {
-    // TODO(RICARDO): Log de Erro
+    AERROR_TO(internal_state.logger, "Erro ao alocar memória");
     return NULL;
   }
 
@@ -93,7 +102,7 @@ void *arealloc(void *block, u64 size) {
 
   u64 *new_header = platform_mem_alloc(HEADER_SIZE + size);
   if (!new_header) {
-    // TODO(RICARDO): Log de Erro
+    AERROR_TO(internal_state.logger, "Erro ao alocar memória");
     return block;
   }
 
@@ -117,7 +126,7 @@ void aretag(void *block, memory_tag tag) {
     return;
 
   if (tag == MEMORY_TAG_UNKNOWN) {
-    // TODO(RICARDO): Log de Warn
+    AWARN_TO(internal_state.logger, "Não aconselhado usar MEMORY_TAG_UNKNOWN para identificação");
   }
 
   u64 *header = ((u64 *)block) - MEMORY_HEADER_FIELDS_LENGTH;
@@ -150,7 +159,7 @@ void amemdebug() {
     offset += snprintf(output_buffer + offset, sizeof(output_buffer) - offset, "    %s %s\n", tag_name[i], amount);
   }
 
-  printf("%s", output_buffer);
+  ATRACE_TO(internal_state.logger, "%s", output_buffer);
 }
 
 // INTERNAL FUNCTIONS
