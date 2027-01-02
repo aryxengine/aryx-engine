@@ -25,6 +25,7 @@ static const char *tag_name[] = {
     "UNKNOWN:",
     "LOGGER.:",
     "STRING.:",
+    "DARRAY.:",
 };
 
 boolean memory_startup() {

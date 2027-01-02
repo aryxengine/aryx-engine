@@ -29,6 +29,7 @@ target_sources(aryx
     src/aryx.c
     src/core/logger.c
     src/core/memory.c
+    src/container/darray.c
     src/platform/${PLATFORM_COMPILATION}.c
 )
 

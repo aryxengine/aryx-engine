@@ -13,6 +13,7 @@ typedef enum memory_tag {
   MEMORY_TAG_UNKNOWN = 0,
   MEMORY_TAG_LOGGER,
   MEMORY_TAG_STRING,
+  MEMORY_TAG_DARRAY,
   MEMORY_TAG_COUNT,
 } memory_tag;
 
