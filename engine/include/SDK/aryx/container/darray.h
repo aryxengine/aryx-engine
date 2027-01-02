@@ -83,4 +83,29 @@ API void *_darray_push_at(void *darray, u64 index, const void *value);
  */
 API void _darray_pop_at(void *darray, u64 index, void *dest);
 
+// Macros Auxiliares
+
+#define darray_create(type) _darray_create(DARRAY_DEFAULT_CAPACITY, sizeof(type))
+#define darray_reserve(capacity, type) _darray_create(capacity, sizeof(type));
+#define darray_destroy(darray) _darray_destroy(darray);
+
+#define darray_length(darray) _darray_field_get(darray, DARRAY_HEADER_LENGTH)
+#define darray_capacity(darray) _darray_field_get(darray, DARRAY_HEADER_CAPACITY)
+#define darray_stride(darray) _darray_field_get(darray, DARRAY_HEADER_STRIDE)
+
+#define darray_push(darray, value)                                                                                     \
+  {                                                                                                                    \
+    typeof(value) _value = value;                                                                                      \
+    darray = _darray_push(darray, &_value);                                                                            \
+  }
+
+#define darray_push_at(darray, index, value)                                                                           \
+  {                                                                                                                    \
+    typeof(value) _value = value;                                                                                      \
+    darray = _darray_push_at(darray, index, &_value);                                                                  \
+  }
+
+#define darray_pop(darray, dest) _darray_pop(darray, dest)
+#define darray_pop_at(darray, index, dest) _darray_pop_at(darray, index, dest)
+
 #endif
